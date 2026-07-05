@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ちょっと遊んでみて — あいちゃんへ</title>
+<style>
+  :root{
+    --bg:#fffaf0; --card:#ffffff; --accent:#6a9cff; --muted:#666;
+    --maxw:520px;
+  }
+  html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,'Noto Sans JP',sans-serif;background:linear-gradient(180deg,#fffaf0 0%, #f0f8ff 100%);color:#222}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:20px;box-sizing:border-box}
+  header{display:flex;align-items:center;gap:12px;margin-top:18px}
+  .avatar{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#bfe9ff,#dbefff);display:flex;align-items:center;justify-content:center;font-size:22px;color:#0b4f8a;box-shadow:0 6px 18px rgba(11,79,138,.06)}
+  h1{font-size:18px;margin:0}
+  p.lead{margin:6px 0 18px;color:var(--muted);font-size:14px}
+  .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 6px 20px rgba(61,86,128,0.04);margin-bottom:14px}
+  .center{text-align:center}
+  button, .opt{appearance:none;border:0;background:none;font:inherit}
+  .bigbtn{display:inline-block;background:linear-gradient(90deg,var(--accent),#7fb6ff);color:#fff;padding:12px 18px;border-radius:12px;font-weight:800;box-shadow:0 6px 18px rgba(107,155,255,.18)}
+  .question{font-weight:800;margin-bottom:12px}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{background:#f4fbff;border-radius:12px;padding:12px;color:#0b4f8a;font-weight:800;box-shadow:0 4px 10px rgba(11,79,138,.04)}
+  .small{font-size:13px;color:var(--muted)}
+  .step{font-size:13px;color:var(--muted);margin-bottom:8px}
+  .result{font-size:16px;font-weight:800;color:#222;margin-bottom:8px}
+  .choices{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{padding:8px 12px;border-radius:999px;background:#fff;color:#333;box-shadow:0 3px 8px rgba(0,0,0,.04);font-weight:700}
+  .mutebtn{background:#fff;border-radius:10px;padding:8px 10px;color:var(--muted);box-shadow:0 4px 12px rgba(0,0,0,.04)}
+  footer{font-size:12px;color:var(--muted);text-align:center;margin:18px 0}
+  /* confetti */
+  .confetti-piece{position:fixed;z-index:9999;pointer-events:none;will-change:transform,opacity}
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(600deg); opacity:0 }
+  }
+  /* responsive tweaks */
+  @media(min-width:520px){body{background:linear-gradient(180deg,#fffaf0 0%, #eef7ff 100%)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="avatar">あ</div>
+    <div>
+      <h1>ねぇ、あいちゃん！ちょっと遊んでみる？</h1>
+      <p class="lead">学生向けの気軽なクイズ。3問でお誘いプランを作るよ。最後に土曜か日曜を選んでね。</p>
+    </div>
+  </header>
+
+  <div class="card center" id="startCard">
+    <p class="small">遊び心100%・面白い系クイズ（学生向け）</p>
+    <button class="bigbtn" id="startBtn">はじめる</button>
+  </div>
+
+  <div class="card" id="quizCard" style="display:none">
+    <div class="step" id="stepLabel">質問 1 / 3</div>
+    <div class="question" id="questionText">Q?</div>
+    <div class="opts" id="options"></div>
+  </div>
+
+  <div class="card" id="resultCard" style="display:none">
+    <div class="result" id="resultTitle">あなたにぴったりのプラン：</div>
+    <div id="resultDesc" style="margin-bottom:12px">-</div>
+
+    <div class="small" style="margin-bottom:8px">まずは日付を選んでね（時間は後で相談でOK）</div>
+    <div class="choices" id="dayChoices" style="margin-bottom:12px">
+      <button class="chip" data-day="土曜日">土曜日</button>
+      <button class="chip" data-day="日曜日">日曜日</button>
+    </div>
+
+    <div class="small" style="margin-bottom:8px">何を食べたい？学生でも行きやすいチェーン店から選んでね</div>
+    <div class="choices" id="foodChoices" style="margin-bottom:8px">
+      <button class="chip" data-food="マクドナルド">🍔 マクドナルド</button>
+      <button class="chip" data-food="サイゼリヤ">🍝 サイゼリヤ</button>
+      <button class="chip" data-food="吉野家/松屋/すき家">🥢 牛丼チェーン（吉野家/松屋/すき家）</button>
+      <button class="chip" data-food="ケンタッキー">🍗 ケンタッキー</button>
+      <button class="chip" data-food="スターバックス">☕ スターバックス</button>
+      <button class="chip" data-food="ミスタードーナツ">🍩 ミスタードーナツ</button>
+      <button class="chip" data-food="ガスト/ジョナサン">🍽 ファミレス（ガスト/ジョナサン等）</button>
+      <button class="chip" data-food="回転寿司チェーン">🍣 回転寿司チェーン</button>
+      <button class="chip" data-food="おまかせ（安めチェーン）">😍 おまかせ（安めチェーン）</button>
+    </div>
+    <div class="small" style="color:var(--muted);margin-bottom:12px">※混雑や予算に合わせて当日相談でOK！</div>
+
+    <div id="finalArea" style="display:none" class="center">
+      <div id="finalMsg" style="margin-bottom:12px;font-weight:800"></div>
+      <button class="bigbtn" id="yesBtn">行く！</button>
+      <div style="height:8px"></div>
+      <button class="mutebtn" id="laterBtn">あとで考える</button>
+    </div>
+  </div>
+
+  <div class="card center" id="doneCard" style="display:none">
+    <div style="font-size:20px;font-weight:900;color:var(--accent);margin-bottom:6px">やった！✨</div>
+    <div id="doneText" style="margin-bottom:12px">あいちゃん、楽しみにしてるね！</div>
+    <button class="bigbtn" id="restartBtn">もう一回遊ぶ</button>
+  </div>
+
+  <footer>（スマホ向け表示推奨。チェーン名や絵文字は自由に編集できます）</footer>
+</div>
+
+<script>
+  // 表示名
+  const name = 'あいちゃん';
+
+  // 質問（学生っぽいニュアンスに微調整）
+  const questions = [
+    { q: '今週末の気分はどっち？', opts: ['のんびり授業終わりに', 'ちょっと冒険して疲れを忘れたい', '美味しいものを食べたい'] },
+    { q: 'デートで一番やりたいのは？', opts: ['インスタ映えする写真を撮る', '一緒に笑ってバカする', 'ゆっくりおしゃべり'] },
+    { q: '移動はどうしたい？', opts: ['歩いて行けるところがいい', 'ちょっと電車で出かける', 'どこでも楽しめる'] }
+  ];
+
+  // 要素
+  const startBtn = document.getElementById('startBtn');
+  const startCard = document.getElementById('startCard');
+  const quizCard = document.getElementById('quizCard');
+  const questionText = document.getElementById('questionText');
+  const optionsEl = document.getElementById('options');
+  const stepLabel = document.getElementById('stepLabel');
+  const resultCard = document.getElementById('resultCard');
+  const resultTitle = document.getElementById('resultTitle');
+  const resultDesc = document.getElementById('resultDesc');
+  const dayChoices = document.getElementById('dayChoices');
+  const foodChoices = document.getElementById('foodChoices');
+  const finalArea = document.getElementById('finalArea');
+  const finalMsg = document.getElementById('finalMsg');
+  const yesBtn = document.getElementById('yesBtn');
+  const laterBtn = document.getElementById('laterBtn');
+  const doneCard = document.getElementById('doneCard');
+  const doneText = document.getElementById('doneText');
+  const restartBtn = document.getElementById('restartBtn');
+
+  let answers = [];
+  let qi = 0;
+  let chosenDay = null;
+  let chosenFood = null;
+
+  startBtn.addEventListener('click', () => {
+    startCard.style.display = 'none';
+    quizCard.style.display = 'block';
+    qi = 0; answers = [];
+    showQuestion();
+  });
+
+  function showQuestion(){
+    const q = questions[qi];
+    stepLabel.textContent = `質問 ${qi+1} / ${questions.length}`;
+    questionText.textContent = q.q;
+    optionsEl.innerHTML = '';
+    q.opts.forEach(opt => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.textContent = opt;
+      b.style.cursor = 'pointer';
+      b.addEventListener('click', () => {
+        answers.push(opt);
+        qi++;
+        if(qi < questions.length) showQuestion();
+        else showResult();
+      });
+      optionsEl.appendChild(b);
+    });
+  }
+
+  function showResult(){
+    quizCard.style.display = 'none';
+    resultCard.style.display = 'block';
+    // 簡単な判定ロジック（学生向けコメント）
+    const score = answers.join('|');
+    let plan = 'ゆるっと学食デート';
+    let desc = '学食で気軽にランチ→キャンパスでのんびり散歩しよう！';
+    if(score.includes('冒険')){ plan = 'ミニ探検＆屋台プラン'; desc = 'ちょっと遠出して屋台やラーメンをはしごしよう！' }
+    if(score.includes('美味しい')){ plan = 'チェーンで気軽グルメプラン'; desc = '近場のチェーンで気軽に美味しいものを楽しもう！' }
+
+    resultTitle.textContent = `あなたにぴったりのプラン：${plan}`;
+    resultDesc.textContent = desc;
+
+    chosenDay = null; chosenFood = null;
+    finalArea.style.display = 'none';
+    Array.from(dayChoices.children).forEach(c => c.style.background = '#fff');
+    Array.from(foodChoices.children).forEach(c => c.style.background = '#fff');
+  }
+
+  // day and food selection
+  dayChoices.addEventListener('click', (e) => {
+    if(!e.target.dataset.day) return;
+    chosenDay = e.target.dataset.day;
+    Array.from(dayChoices.children).forEach(c => c.style.background = '#fff');
+    e.target.style.background = 'linear-gradient(90deg,#d0ecff,#e6f4ff)';
+    updateFinalArea();
+  });
+
+  foodChoices.addEventListener('click', (e) => {
+    if(!e.target.dataset.food) return;
+    chosenFood = e.target.dataset.food;
+    Array.from(foodChoices.children).forEach(c => c.style.background = '#fff');
+    e.target.style.background = 'linear-gradient(90deg,#ffe9b3,#ffd2a6)';
+    updateFinalArea();
+  });
+
+  function updateFinalArea(){
+    if(chosenDay && chosenFood){
+      finalMsg.textContent = `${name}、${chosenDay}に「${chosenFood}」に行かない？時間は後で相談しよう！`;
+      finalArea.style.display = 'block';
+      finalArea.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+  }
+
+  yesBtn.addEventListener('click', () => {
+    burstConfetti();
+    resultCard.style.display = 'none';
+    doneCard.style.display = 'block';
+    doneText.textContent = `${name}、${chosenDay}に${chosenFood}楽しみにしてるね！時間はあとで決めよう。`;
+  });
+
+  laterBtn.addEventListener('click', () => {
+    alert('了解！またあとで教えてね。');
+  });
+
+  restartBtn.addEventListener('click', () => {
+    doneCard.style.display = 'none';
+    startCard.style.display = 'block';
+  });
+
+  // simple confetti (DOM pieces)
+  function burstConfetti(){
+    const colors = ['#6a9cff','#ffd166','#6ee7b7','#ff92c2','#c696ff'];
+    for(let i=0;i<40;i++){
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      const size = Math.random()*10+8;
+      el.style.left = (Math.random()*100)+'vw';
+      el.style.top = (-10 - Math.random()*20) + 'vh';
+      el.style.width = size + 'px';
+      el.style.height = (size*1.5) + 'px';
+      el.style.background = colors[Math.floor(Math.random()*colors.length)];
+      el.style.borderRadius = (Math.random()*50)+'%';
+      el.style.transform = `rotate(${Math.random()*360}deg)`;
+      el.style.opacity = '1';
+      el.style.animation = `fall ${2 + Math.random()*1.6}s linear forwards`;
+      el.style.zIndex = 9999;
+      document.body.appendChild(el);
+      setTimeout(()=> el.remove(), 3500);
+    }
+  }
+</script>
+</body>
+</html>
